@@ -1,0 +1,27 @@
+project_id = "event-bingo"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+# Participants sign in anonymously via Supabase Anonymous Auth.
+enable_anonymous_sign_ins = true
+# Recommend setting enable_signup = false in production after creating admin accounts
+# so public visitors cannot create email/password accounts.
+enable_signup = true
+
+[realtime]
+enabled = true

@@ -1,0 +1,18 @@
+export const SAMPLE_BINGO_QUESTIONS: readonly string[] = [
+  'Has travelled overseas.',
+  'Can speak more than three languages.',
+  'Has a pet.',
+  'Plays a musical instrument.',
+  'Is the eldest sibling.',
+  'Likes spicy food.',
+  'Has climbed a mountain.',
+  'Enjoys playing badminton.',
+  'Has visited another country.',
+  'Can cook.',
+  'Has watched more than 100 movies.',
+  'Likes coffee.',
+  'Has a birthday in December.',
+  'Has participated in a competition.',
+  'Can swim.',
+  'Enjoys hiking.',
+];
