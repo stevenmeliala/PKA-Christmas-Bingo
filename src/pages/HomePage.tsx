@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Grid3x3, Shield } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight, Grid3x3 } from 'lucide-react';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const UUID_REGEX =
@@ -27,20 +27,13 @@ export function HomePage() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="mx-auto flex w-full max-w-2xl items-center justify-between px-4 py-4">
+      <header className="mx-auto flex w-full max-w-2xl items-center justify-center px-4 py-4">
         <div className="flex items-center gap-2 font-bold">
           <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-primary)] text-white">
             <Grid3x3 className="h-5 w-5" aria-hidden="true" />
           </span>
           <span>Event Bingo</span>
         </div>
-        <Link
-          to="/admin"
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-        >
-          <Shield className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Host Login</span>
-        </Link>
       </header>
 
       <main

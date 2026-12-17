@@ -92,6 +92,7 @@ No Supabase project or CLI is pre-configured in this workspace. Complete these s
      INSERT INTO public.admin_users (user_id)
      VALUES ('YOUR-ADMIN-USER-UUID');
      ```
+   - Organizers access the admin portal directly at `/admin/login` (it is intentionally not linked from the participant home page).
 5. **Lock down public email sign-ups (recommended for events):** Once your admin user(s) exist, disable public email sign-ups in **Authentication > Providers > Email** (keep **Anonymous Sign-Ins** enabled).
 6. **Verify database RLS & RPCs (optional):** Run the transactional SQL test suite against your database:
    ```sh

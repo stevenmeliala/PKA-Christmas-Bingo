@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Eye, EyeOff, Shield } from 'lucide-react';
+import { Navigate, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff, Shield } from 'lucide-react';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { usePlayerSession } from '../hooks/usePlayerSession';
@@ -44,14 +44,6 @@ export function AdminLoginPage() {
       tabIndex={-1}
       className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 py-8"
     >
-      <Link
-        to="/"
-        className="mb-4 inline-flex min-h-10 items-center gap-1.5 self-start text-sm font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        <span>Back to Home</span>
-      </Link>
-
       <div className="rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm">
         <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
           <Shield className="h-5 w-5" aria-hidden="true" />
