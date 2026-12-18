@@ -90,7 +90,7 @@ export function SignatureRequestDialog({
     >
       {question ? (
         <div className="space-y-4">
-          <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-3.5 text-sm font-medium">
+          <div className="rounded-2xl border border-[var(--color-border)] border-l-4 border-l-[var(--color-primary)] bg-[var(--color-surface-muted)] p-3.5 text-sm font-semibold">
             {question.question_text}
           </div>
 
@@ -100,33 +100,34 @@ export function SignatureRequestDialog({
                 htmlFor={inputId}
                 className="mb-1.5 block text-sm font-medium text-[var(--color-text)]"
               >
-                Other player&apos;s 4-character ID
+                Other player&apos;s 4-digit ID
               </label>
               <p id={helpId} className="mb-2 text-xs text-[var(--color-text-muted)]">
-                Ask the person who shares this answer for their Player ID (shown at the top of
-                their screen).
+                Ask the person who shares this answer for their 4-digit Player ID (shown at the
+                top of their screen). Each person can only sign one square on your board.
               </p>
               <input
                 id={inputId}
                 name="signerCode"
                 type="text"
+                inputMode="numeric"
+                pattern="\d{4}"
                 value={code}
                 autoFocus
                 required
                 maxLength={4}
                 autoComplete="off"
                 autoCorrect="off"
-                autoCapitalize="characters"
                 spellCheck={false}
                 enterKeyHint="send"
                 aria-invalid={error ? 'true' : undefined}
                 aria-describedby={error ? `${helpId} ${errId}` : helpId}
-                placeholder="e.g. M4X8"
+                placeholder="e.g. 4829"
                 onChange={(e) => {
                   setCode(normalizePlayerCode(e.target.value).slice(0, 4));
                   if (error) setError(null);
                 }}
-                className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-center font-mono text-2xl font-bold tracking-[0.35em] uppercase text-[var(--color-text)]"
+                className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-center font-mono text-2xl font-bold tracking-[0.35em] text-[var(--color-text)]"
               />
               {error ? (
                 <p id={errId} role="alert" className="mt-2 text-xs font-medium text-[var(--color-danger)]">
@@ -139,14 +140,14 @@ export function SignatureRequestDialog({
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-[var(--color-border)] px-4 py-2.5 text-sm font-medium hover:bg-[var(--color-surface-muted)]"
+                className="btn-secondary inline-flex min-h-12 items-center justify-center px-4 py-2.5 text-sm"
               >
                 Close
               </button>
               <button
                 type="submit"
                 disabled={sending}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-60"
+                className="btn-primary inline-flex min-h-12 items-center justify-center gap-2 px-5 py-2.5 text-sm"
               >
                 <Send className="h-4 w-4" aria-hidden="true" />
                 <span>{sending ? 'Sending...' : 'Send Request'}</span>
@@ -170,8 +171,10 @@ export function SignatureRequestDialog({
                     >
                       <div className="flex items-center gap-2">
                         <Clock className="h-4 w-4 text-[var(--color-accent)]" aria-hidden="true" />
-                        <span className="font-mono font-bold">{req.signer_player_code}</span>
-                        <span className="text-xs text-[var(--color-text-muted)] tabular-nums">
+                        <span className="font-semibold">
+                          {req.signer_display_name || req.signer_player_code}
+                        </span>
+                        <span className="text-xs font-semibold text-[var(--color-accent-text)] tabular-nums">
                           {secs}s left
                         </span>
                       </div>
@@ -179,7 +182,7 @@ export function SignatureRequestDialog({
                         type="button"
                         disabled={isBusy}
                         onClick={() => void onCancelRequest(req.id)}
-                        className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] disabled:opacity-50"
+                        className="btn-destructive-soft inline-flex min-h-9 items-center gap-1 px-2.5 py-1 text-xs"
                       >
                         <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Cancel</span>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Award, Clock, Square, Trophy, Users } from 'lucide-react';
-import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { Link } from 'react-router-dom';
+import { Award, Clock, Maximize2, Square, Trophy, Users } from 'lucide-react';
 import { useCountdown } from '../../hooks/useCountdown';
 import type { Game, LeaderboardEntry, RosterPlayer } from '../../types/domain';
 import { formatElapsed } from '../../utils/time';
@@ -21,15 +21,13 @@ export function ActiveGameMonitorView({
   totalQualifiers,
   onEndGame,
 }: ActiveGameMonitorViewProps) {
-  const [confirmEndOpen, setConfirmEndOpen] = useState(false);
   const [ending, setEnding] = useState(false);
   const nowMs = useCountdown(game.status === 'running', 1000);
 
-  const handleConfirmEnd = async () => {
+  const handleEnd = async () => {
     setEnding(true);
     try {
       await onEndGame();
-      setConfirmEndOpen(false);
     } finally {
       setEnding(false);
     }
@@ -38,9 +36,9 @@ export function ActiveGameMonitorView({
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-          <div className="flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
-            <Clock className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
+        <div className="festive-card p-4">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--color-text-muted)]">
+            <Clock className="h-4 w-4 text-[var(--color-primary-text)]" aria-hidden="true" />
             <span>Elapsed</span>
           </div>
           <p className="mt-1 font-mono text-2xl font-bold tabular-nums">
@@ -48,17 +46,17 @@ export function ActiveGameMonitorView({
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-          <div className="flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
-            <Users className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
+        <div className="festive-card p-4">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--color-text-muted)]">
+            <Users className="h-4 w-4 text-[var(--color-primary-text)]" aria-hidden="true" />
             <span>Players</span>
           </div>
           <p className="mt-1 text-2xl font-bold tabular-nums">{roster.length}</p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-          <div className="flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
-            <Trophy className="h-4 w-4 text-[var(--color-accent)]" aria-hidden="true" />
+        <div className="festive-card p-4">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--color-text-muted)]">
+            <Trophy className="h-4 w-4 text-[var(--color-accent-text)]" aria-hidden="true" />
             <span>Top 5 Filled</span>
           </div>
           <p className="mt-1 text-2xl font-bold tabular-nums">
@@ -66,28 +64,38 @@ export function ActiveGameMonitorView({
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
-          <div className="flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
-            <Award className="h-4 w-4 text-[var(--color-accent)]" aria-hidden="true" />
-            <span>4+ Line Finishers</span>
+        <div className="festive-card p-4">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--color-text-muted)]">
+            <Award className="h-4 w-4 text-[var(--color-accent-text)]" aria-hidden="true" />
+            <span>3+ Line Finishers</span>
           </div>
           <p className="mt-1 text-2xl font-bold tabular-nums">{totalQualifiers}</p>
         </div>
       </div>
 
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Link
+          to={`/admin/games/${game.id}/leaderboard`}
+          target="_blank"
+          rel="noreferrer"
+          className="btn-secondary inline-flex min-h-12 items-center gap-2 rounded-2xl px-5 py-2.5 text-sm"
+        >
+          <Maximize2 className="h-4 w-4 text-[var(--color-primary-text)]" aria-hidden="true" />
+          <span>Open Leaderboard Screen</span>
+        </Link>
         <button
           type="button"
-          onClick={() => setConfirmEndOpen(true)}
-          className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-red-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-red-700"
+          disabled={ending}
+          onClick={() => void handleEnd()}
+          className="btn-destructive inline-flex min-h-12 items-center gap-2 rounded-2xl px-5 py-2.5 text-sm"
         >
           <Square className="h-4 w-4" aria-hidden="true" />
-          <span>End Game</span>
+          <span>{ending ? 'Ending...' : 'End Game'}</span>
         </button>
       </div>
 
       <section aria-labelledby="admin-live-lb" className="space-y-3">
-        <h2 id="admin-live-lb" className="text-base font-bold">
+        <h2 id="admin-live-lb" className="font-display text-base font-bold">
           Live Top 5 Leaderboard (Admin View)
         </h2>
         <LeaderboardTable
@@ -99,14 +107,14 @@ export function ActiveGameMonitorView({
       </section>
 
       <section aria-labelledby="admin-progress-table" className="space-y-3">
-        <h2 id="admin-progress-table" className="text-base font-bold">
+        <h2 id="admin-progress-table" className="font-display text-base font-bold">
           All Participants Progress ({roster.length})
         </h2>
-        <div className="overflow-x-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]">
+        <div className="festive-card overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
             <caption className="visually-hidden">Live participant progress</caption>
             <thead>
-              <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-muted)] text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+              <tr className="border-b border-[var(--color-border)] bg-[var(--color-primary-soft)]/70 text-xs font-bold uppercase tracking-wide text-[var(--color-primary-text)]">
                 <th scope="col" className="px-4 py-3">Player ID</th>
                 <th scope="col" className="px-4 py-3">Name</th>
                 <th scope="col" className="px-4 py-3">Squares</th>
@@ -121,10 +129,10 @@ export function ActiveGameMonitorView({
                     {p.player_code}
                   </td>
                   <td className="px-4 py-2.5">{p.display_name}</td>
-                  <td className="px-4 py-2.5 tabular-nums">{p.completed_cells} / 16</td>
+                  <td className="px-4 py-2.5 tabular-nums">{p.completed_cells} / 9</td>
                   <td className="px-4 py-2.5 tabular-nums">{p.completed_lines}</td>
                   <td className="px-4 py-2.5 text-right font-semibold tabular-nums">
-                    {p.rank ? `#${p.rank}` : p.completed_lines >= 4 ? 'Qualified' : '—'}
+                    {p.rank ? `#${p.rank}` : p.completed_lines >= 3 ? 'Qualified' : '—'}
                   </td>
                 </tr>
               ))}
@@ -132,17 +140,6 @@ export function ActiveGameMonitorView({
           </table>
         </div>
       </section>
-
-      <ConfirmDialog
-        open={confirmEndOpen}
-        onCancel={() => setConfirmEndOpen(false)}
-        onConfirm={() => void handleConfirmEnd()}
-        title="End Bingo Game?"
-        description="Ending the game will immediately reject all pending signature requests, freeze everyone's board, and publish the final leaderboard."
-        confirmLabel="End Game"
-        tone="danger"
-        loading={ending}
-      />
     </div>
   );
 }

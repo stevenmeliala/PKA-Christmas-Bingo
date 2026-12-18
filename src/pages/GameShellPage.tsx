@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Bell, Grid3x3, Trophy, User } from 'lucide-react';
+import { Bell, Grid3x3, Sparkles, Trophy, User } from 'lucide-react';
+import { FestiveBackdrop, HollyAccent, Snowfall } from '../components/ChristmasDecor';
 import { ConnectionBadge } from '../components/ConnectionBadge';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { LoadingSpinner } from '../components/LoadingSpinner';
@@ -10,7 +11,7 @@ import { getPlayerProgress } from '../features/bingo/gameService';
 import { LobbyView } from '../features/bingo/LobbyView';
 import { ProfileView } from '../features/bingo/ProfileView';
 import { LeaderboardTable } from '../features/leaderboard/LeaderboardTable';
-import { IncomingRequestBanner } from '../features/signatures/IncomingRequestBanner';
+import { IncomingRequestDialog } from '../features/signatures/IncomingRequestDialog';
 import { RequestsView } from '../features/signatures/RequestsView';
 import type { ApproveSignatureResponse } from '../features/signatures/signatureService';
 import { useBingoProgress } from '../hooks/useBingoProgress';
@@ -19,11 +20,11 @@ import { useLeaderboard } from '../hooks/useLeaderboard';
 import { usePlayerSession } from '../hooks/usePlayerSession';
 import { useRealtimeGame } from '../hooks/useRealtimeGame';
 import { useSignatureRequests } from '../hooks/useSignatureRequests';
-import { useToast } from '../hooks/useToast';
 import { getErrorMessage } from '../lib/errors';
 import type {
   Game,
   GameResult,
+  GameStatus,
   Player,
   Question,
   Signature,
@@ -37,7 +38,6 @@ export function GameShellPage() {
   const { gameId } = useParams<{ gameId: string }>();
   const navigate = useNavigate();
   const { user, loading: authLoading } = usePlayerSession();
-  const { notify } = useToast();
 
   const [game, setGame] = useState<Game | null>(null);
   const [player, setPlayer] = useState<Player | null>(null);
@@ -50,6 +50,8 @@ export function GameShellPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabId>('board');
+  const [justStarted, setJustStarted] = useState(false);
+  const prevStatusRef = useRef<GameStatus | null>(null);
 
   const fetchProgress = useCallback(async () => {
     if (!gameId) return;
@@ -92,6 +94,19 @@ export function GameShellPage() {
     void fetchProgress();
   }, [authLoading, user, gameId, navigate, fetchProgress]);
 
+  // Brief festive transition banner when transitioning live from lobby -> running
+  useEffect(() => {
+    const status = game?.status ?? null;
+    if (prevStatusRef.current === 'lobby' && status === 'running') {
+      setJustStarted(true);
+      const timer = window.setTimeout(() => setJustStarted(false), 3200);
+      prevStatusRef.current = status;
+      return () => window.clearTimeout(timer);
+    }
+    prevStatusRef.current = status;
+    return undefined;
+  }, [game?.status]);
+
   const {
     entries: leaderboard,
     totalQualifiers,
@@ -111,13 +126,6 @@ export function GameShellPage() {
   }, [questions]);
 
   const { signatureByQuestionId, lineResult } = useBingoProgress(questions, signatures);
-
-  const handleToastNotify = useCallback(
-    (title: string, message?: string, tone: 'info' | 'success' | 'warning' | 'error' = 'info') => {
-      notify({ title, message, tone });
-    },
-    [notify],
-  );
 
   const handleApprovedSignature = useCallback(
     (_res: ApproveSignatureResponse) => {
@@ -144,7 +152,6 @@ export function GameShellPage() {
     serverOffsetMs,
     onRequestsChange: setRequests,
     onApprovedSignature: handleApprovedSignature,
-    onNotify: handleToastNotify,
   });
 
   const handleGameUpdate = useCallback(
@@ -152,18 +159,8 @@ export function GameShellPage() {
       setGame((prev) => {
         if (prev && prev.status !== nextGame.status) {
           if (nextGame.status === 'running') {
-            notify({
-              title: 'Game Started!',
-              message: 'Your 4×4 Bingo board is now live.',
-              tone: 'success',
-            });
             void fetchProgress();
           } else if (nextGame.status === 'ended') {
-            notify({
-              title: 'Game Ended',
-              message: 'Final results are ready.',
-              tone: 'info',
-            });
             void fetchProgress();
             void refreshLeaderboard();
           }
@@ -171,67 +168,32 @@ export function GameShellPage() {
         return nextGame;
       });
     },
-    [fetchProgress, refreshLeaderboard, notify],
+    [fetchProgress, refreshLeaderboard],
   );
 
   const handleIncomingRequest = useCallback(
-    (req: SignatureRequest, eventType: 'INSERT' | 'UPDATE') => {
+    (req: SignatureRequest, _eventType: 'INSERT' | 'UPDATE') => {
       setRequests((prev) => {
         const exists = prev.some((r) => r.id === req.id);
         return exists ? prev.map((r) => (r.id === req.id ? req : r)) : [req, ...prev];
-      });
-      if (eventType === 'INSERT' && req.status === 'pending') {
-        notify({
-          title: 'Signature request received',
-          message: `Player ${req.owner_player_code} wants you to confirm a shared answer.`,
-          tone: 'warning',
-        });
-      }
-    },
-    [notify],
-  );
-
-  const handleOutgoingRequestUpdate = useCallback(
-    (req: SignatureRequest) => {
-      setRequests((prev) => {
-        const existing = prev.find((r) => r.id === req.id);
-        if (existing && existing.status === 'pending' && req.status !== 'pending') {
-          if (req.status === 'approved') {
-            notify({
-              title: 'Signature approved!',
-              message: `${req.signer_player_code} signed your square.`,
-              tone: 'success',
-            });
-          } else if (req.status === 'rejected') {
-            notify({
-              title: 'Request declined',
-              message: `${req.signer_player_code} declined your signature request.`,
-              tone: 'info',
-            });
-          } else if (req.status === 'expired') {
-            notify({
-              title: 'Request expired',
-              message: `Request to ${req.signer_player_code} timed out.`,
-              tone: 'warning',
-            });
-          }
-        }
-        const exists = prev.some((r) => r.id === req.id);
-        return exists ? prev.map((r) => (r.id === req.id ? req : r)) : [req, ...prev];
-      });
-    },
-    [notify],
-  );
-
-  const handleSignatureInsert = useCallback(
-    (sig: Signature) => {
-      setSignatures((prev) => {
-        if (prev.some((s) => s.id === sig.id)) return prev;
-        return [...prev, sig];
       });
     },
     [],
   );
+
+  const handleOutgoingRequestUpdate = useCallback((req: SignatureRequest) => {
+    setRequests((prev) => {
+      const exists = prev.some((r) => r.id === req.id);
+      return exists ? prev.map((r) => (r.id === req.id ? req : r)) : [req, ...prev];
+    });
+  }, []);
+
+  const handleSignatureInsert = useCallback((sig: Signature) => {
+    setSignatures((prev) => {
+      if (prev.some((s) => s.id === sig.id)) return prev;
+      return [...prev, sig];
+    });
+  }, []);
 
   const handleLeaderboardChange = useCallback(
     (nextResult: GameResult) => {
@@ -261,7 +223,7 @@ export function GameShellPage() {
   });
 
   const pageTitle = !game
-    ? 'Bingo Game'
+    ? 'Christmas Wonderland Bingo'
     : game.status === 'lobby'
       ? `${game.title} — Lobby`
       : game.status === 'ended'
@@ -272,7 +234,8 @@ export function GameShellPage() {
   if (loading || authLoading) {
     return (
       <main id="main-content" tabIndex={-1} className="mx-auto max-w-lg px-4 py-12">
-        <LoadingSpinner label="Restoring your Bingo session..." />
+        <FestiveBackdrop />
+        <LoadingSpinner label="Restoring your Christmas Bingo session..." />
       </main>
     );
   }
@@ -280,6 +243,7 @@ export function GameShellPage() {
   if (error || !game || !player) {
     return (
       <main id="main-content" tabIndex={-1} className="mx-auto max-w-lg px-4 py-12">
+        <FestiveBackdrop />
         <ErrorBanner
           message={error ?? 'Could not load game session.'}
           onRetry={() => void fetchProgress()}
@@ -289,36 +253,44 @@ export function GameShellPage() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col pb-24">
-      <header className="sticky top-0 z-20 border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 backdrop-blur">
+    <div className="relative flex min-h-dvh flex-col pb-24">
+      <FestiveBackdrop />
+      {game.status === 'lobby' ? <Snowfall /> : null}
+
+      <header className="festive-hero on-dark sticky top-0 z-20 shadow-md">
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-3">
           <div className="min-w-0">
-            <h1 className="truncate text-base font-bold leading-tight">{game.title}</h1>
-            <div className="mt-0.5 flex items-center gap-2">
-              <ConnectionBadge state={connectionState} />
+            <div className="flex items-center gap-2">
+              <HollyAccent className="h-4 w-6 shrink-0" />
+              <h1 className="font-display truncate text-base font-bold leading-tight text-[#FFFAF0] sm:text-lg">
+                {game.title}
+              </h1>
+            </div>
+            <div className="mt-1 flex items-center gap-2">
+              <ConnectionBadge state={connectionState} onDark />
             </div>
           </div>
 
-          <div className="shrink-0 rounded-xl border border-emerald-500/30 bg-[var(--color-primary-soft)] px-3 py-1.5 text-right">
-            <span className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--color-primary)]">
+          <div className="shrink-0 rounded-xl border border-[var(--color-gold)] bg-[#0C351C]/80 px-3 py-1.5 text-right shadow-sm">
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-[#FCE9A8]">
               Your ID
             </span>
-            <span className="font-mono text-base font-extrabold tracking-widest">
+            <span className="font-mono text-base font-extrabold tracking-widest text-[#FFFAF0]">
               {player.player_code}
             </span>
           </div>
         </div>
+        <div className="festive-ribbon" aria-hidden="true" />
       </header>
 
       {game.status === 'running' ? (
-        <IncomingRequestBanner
+        <IncomingRequestDialog
           incoming={incomingPending}
           questionsById={questionsById}
           serverNowMs={serverNowMs}
           busyIds={busyIds}
-          onApprove={(id) => void approve(id)}
-          onReject={(id) => void reject(id)}
-          onViewAll={() => setActiveTab('requests')}
+          onApprove={approve}
+          onReject={reject}
         />
       ) : null}
 
@@ -327,35 +299,49 @@ export function GameShellPage() {
         tabIndex={-1}
         className="mx-auto w-full max-w-2xl flex-1 px-4 py-5"
       >
+        {justStarted ? (
+          <div
+            role="status"
+            className="animate-festive-enter mb-4 flex items-center justify-center gap-2 rounded-2xl border border-[var(--color-accent-border)] bg-[var(--color-accent-soft)] px-4 py-2.5 text-sm font-bold text-[var(--color-accent-text)] shadow-sm"
+          >
+            <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>The Christmas magic begins! Good luck!</span>
+          </div>
+        ) : null}
+
         {game.status === 'lobby' ? (
           <LobbyView game={game} player={player} />
         ) : game.status === 'ended' ? (
-          <GameEndedView
-            game={game}
-            player={player}
-            questions={questions}
-            signatureByQuestionId={signatureByQuestionId}
-            lineResult={lineResult}
-            result={result}
-            leaderboard={leaderboard}
-            totalQualifiers={totalQualifiers}
-          />
+          <div className="animate-festive-enter">
+            <GameEndedView
+              game={game}
+              player={player}
+              questions={questions}
+              signatureByQuestionId={signatureByQuestionId}
+              lineResult={lineResult}
+              result={result}
+              leaderboard={leaderboard}
+              totalQualifiers={totalQualifiers}
+            />
+          </div>
         ) : activeTab === 'board' ? (
-          <BingoGameView
-            game={game}
-            player={player}
-            questions={questions}
-            signatures={signatures}
-            signatureByQuestionId={signatureByQuestionId}
-            outgoingPending={outgoingPending}
-            lineResult={lineResult}
-            result={result}
-            serverNowMs={serverNowMs}
-            sending={sending}
-            busyIds={busyIds}
-            onSendRequest={sendRequest}
-            onCancelRequest={cancel}
-          />
+          <div className="animate-festive-enter">
+            <BingoGameView
+              game={game}
+              player={player}
+              questions={questions}
+              signatures={signatures}
+              signatureByQuestionId={signatureByQuestionId}
+              outgoingPending={outgoingPending}
+              lineResult={lineResult}
+              result={result}
+              serverNowMs={serverNowMs}
+              sending={sending}
+              busyIds={busyIds}
+              onSendRequest={sendRequest}
+              onCancelRequest={cancel}
+            />
+          </div>
         ) : activeTab === 'requests' ? (
           <RequestsView
             playerId={player.id}
@@ -371,14 +357,17 @@ export function GameShellPage() {
           />
         ) : activeTab === 'leaderboard' ? (
           <section aria-labelledby="live-lb-heading" className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 id="live-lb-heading" className="text-lg font-bold">
-                Top 5 Leaderboard
-              </h2>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <HollyAccent className="h-4 w-6 shrink-0" />
+                <h2 id="live-lb-heading" className="font-display text-lg font-bold">
+                  Christmas Bingo Champions!
+                </h2>
+              </div>
               <button
                 type="button"
                 onClick={() => void refreshLeaderboard()}
-                className="inline-flex min-h-10 items-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 text-xs font-semibold hover:bg-[var(--color-surface-muted)]"
+                className="btn-secondary inline-flex min-h-10 items-center px-3 py-1.5 text-xs"
               >
                 Refresh
               </button>
@@ -402,7 +391,7 @@ export function GameShellPage() {
       {game.status === 'running' ? (
         <nav
           aria-label="Primary"
-          className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--color-border)] bg-[var(--color-surface)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+          className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--color-accent-border)]/50 bg-[var(--color-surface)]/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_18px_-10px_rgb(20_83_45/0.2)] backdrop-blur"
         >
           <div className="mx-auto grid max-w-2xl grid-cols-4">
             {(
@@ -427,16 +416,22 @@ export function GameShellPage() {
                   aria-current={selected ? 'page' : undefined}
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
-                    'relative flex min-h-14 flex-col items-center justify-center gap-0.5 px-2 py-2 text-[11px] font-semibold transition-colors',
+                    'relative flex min-h-14 flex-col items-center justify-center gap-0.5 px-2 py-2 text-[11px] font-bold transition-colors',
                     selected
-                      ? 'text-[var(--color-primary)]'
+                      ? 'text-[var(--color-primary-text)]'
                       : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]',
                   )}
                 >
+                  {selected ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-0 h-0.5 w-10 rounded-full bg-[var(--color-gold)]"
+                    />
+                  ) : null}
                   <div className="relative">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                     {tab.badge > 0 ? (
-                      <span className="absolute -right-2.5 -top-1.5 inline-flex min-w-4 items-center justify-center rounded-full bg-[var(--color-accent)] px-1 text-[10px] font-bold text-white tabular-nums">
+                      <span className="absolute -right-2.5 -top-1.5 inline-flex min-w-4 items-center justify-center rounded-full bg-[var(--color-crimson)] px-1 text-[10px] font-bold text-[#FFFAF0] tabular-nums">
                         {tab.badge}
                       </span>
                     ) : null}

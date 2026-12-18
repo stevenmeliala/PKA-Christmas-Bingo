@@ -7,7 +7,6 @@ import {
   rejectSignatureRequest,
   type ApproveSignatureResponse,
 } from '../features/signatures/signatureService';
-import { getErrorMessage } from '../lib/errors';
 import type { SignatureRequest } from '../types/domain';
 import { useCountdown } from './useCountdown';
 
@@ -18,7 +17,6 @@ interface UseSignatureRequestsOptions {
   serverOffsetMs: number;
   onRequestsChange: (updater: (prev: SignatureRequest[]) => SignatureRequest[]) => void;
   onApprovedSignature: (res: ApproveSignatureResponse) => void;
-  onNotify?: (title: string, message?: string, tone?: 'info' | 'success' | 'warning' | 'error') => void;
 }
 
 export function useSignatureRequests({
@@ -28,7 +26,6 @@ export function useSignatureRequests({
   serverOffsetMs,
   onRequestsChange,
   onApprovedSignature,
-  onNotify,
 }: UseSignatureRequestsOptions) {
   const [busyIds, setBusyIds] = useState<Record<string, boolean>>({});
   const [sending, setSending] = useState(false);
@@ -73,13 +70,6 @@ export function useSignatureRequests({
                 : item,
             ),
           );
-          if (req.owner_player_id === playerId) {
-            onNotify?.(
-              'Request expired',
-              `Your signature request to ${req.signer_player_code} expired after 60 seconds.`,
-              'warning',
-            );
-          }
         }, delay + 150);
         timers.push(timerId);
       }
@@ -90,7 +80,7 @@ export function useSignatureRequests({
         window.clearTimeout(t);
       }
     };
-  }, [requests, serverOffsetMs, playerId, onRequestsChange, onNotify]);
+  }, [requests, serverOffsetMs, onRequestsChange]);
 
   const setItemBusy = (id: string, busy: boolean) => {
     setBusyIds((prev) => {
@@ -113,17 +103,12 @@ export function useSignatureRequests({
           const exists = prev.some((r) => r.id === created.id);
           return exists ? prev.map((r) => (r.id === created.id ? created : r)) : [created, ...prev];
         });
-        onNotify?.(
-          'Request sent',
-          `Waiting for ${created.signer_player_code} to confirm.`,
-          'info',
-        );
         return created;
       } finally {
         setSending(false);
       }
     },
-    [gameId, onRequestsChange, onNotify],
+    [gameId, onRequestsChange],
   );
 
   const approve = useCallback(
@@ -139,15 +124,11 @@ export function useSignatureRequests({
           ),
         );
         onApprovedSignature(result);
-        onNotify?.('Signature confirmed', 'You signed their Bingo square!', 'success');
-      } catch (err) {
-        onNotify?.('Could not approve', getErrorMessage(err), 'error');
-        throw err;
       } finally {
         setItemBusy(requestId, false);
       }
     },
-    [onRequestsChange, onApprovedSignature, onNotify],
+    [onRequestsChange, onApprovedSignature],
   );
 
   const reject = useCallback(
@@ -158,15 +139,11 @@ export function useSignatureRequests({
         onRequestsChange((prev) =>
           prev.map((r) => (r.id === requestId ? updated : r)),
         );
-        onNotify?.('Request declined', undefined, 'info');
-      } catch (err) {
-        onNotify?.('Could not decline', getErrorMessage(err), 'error');
-        throw err;
       } finally {
         setItemBusy(requestId, false);
       }
     },
-    [onRequestsChange, onNotify],
+    [onRequestsChange],
   );
 
   const cancel = useCallback(
@@ -177,15 +154,11 @@ export function useSignatureRequests({
         onRequestsChange((prev) =>
           prev.map((r) => (r.id === requestId ? updated : r)),
         );
-        onNotify?.('Request cancelled', undefined, 'info');
-      } catch (err) {
-        onNotify?.('Could not cancel', getErrorMessage(err), 'error');
-        throw err;
       } finally {
         setItemBusy(requestId, false);
       }
     },
-    [onRequestsChange, onNotify],
+    [onRequestsChange],
   );
 
   return {

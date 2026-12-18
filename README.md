@@ -1,6 +1,6 @@
 # Real-Time Multiplayer Event Bingo
 
-A mobile-first, real-time multiplayer 4×4 Bingo web application designed for in-person events (~90+ participants). Players scan a QR code on their phone, register with their name (kept private to the event host), receive a random anonymous 4-character Player ID, mingle to collect digital signatures for shared answers, and race to complete **4 different Bingo lines** for a Top 5 leaderboard spot.
+A mobile-first, real-time multiplayer 3×3 Bingo web application designed for in-person events (~90+ participants). Players scan a QR code on their phone, register with their name, receive a random 4-digit Player ID, mingle to collect one signature per person for shared answers, and race to complete **3 different Bingo lines** for a Top 5 leaderboard spot.
 
 ## Tech Stack
 
@@ -31,6 +31,9 @@ supabase/
     0001_initial_schema.sql
     0002_rls_policies.sql
     0003_rpc_functions.sql
+    0004_advisor_hardening.sql
+    0005_three_by_three_and_social_rules.sql
+    0006_numeric_player_code.sql
   tests/
     rls_and_rpc.sql   # Executable PostgreSQL RLS & RPC verification suite
 tests/                # Bun unit & lifecycle tests
@@ -39,7 +42,7 @@ tests/                # Bun unit & lifecycle tests
 ## Privacy & Security Architecture
 
 - **Private real names:** `public.players` RLS restricts `SELECT` to the owning player (`auth_user_id = auth.uid()`) or the game administrator (`is_game_admin(game_id)`). `players` is never added to `supabase_realtime`.
-- **Anonymous public identity:** Participants interact using random 4-character `player_code` values (unambiguous alphabet `23456789ABCDEFGHJKMNPQRSTUVWXYZ`). Public leaderboards return `display_name = NULL`.
+- **Anonymous public identity:** Participants share a random 4-digit `player_code` (`1000`–`9999`). Public leaderboards return `display_name = NULL`.
 - **Server-authoritative mutations:** Direct `INSERT`/`UPDATE`/`DELETE` privileges on all public tables are revoked from `anon` and `authenticated`; all state transitions run through `SECURITY DEFINER` PostgreSQL RPCs with `SET search_path = ''`, row locks, unique constraints, 60-second request expiration, and per-player rate limits.
 - **No hardcoded credentials:** All Supabase settings come from `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
 

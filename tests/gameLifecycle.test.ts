@@ -109,7 +109,7 @@ function createInMemorySupabaseStub() {
           id: nextId('player'),
           game_id: gameId,
           auth_user_id: currentUid,
-          player_code: `P${String(seq).padStart(3, '2')}`,
+          player_code: String(1000 + seq),
           display_name: String(args.p_display_name),
           joined_at: '2026-12-17T10:05:00.000Z',
         };
@@ -175,8 +175,10 @@ function createInMemorySupabaseStub() {
           question_id: String(args.p_question_id),
           owner_player_id: owner.id,
           owner_player_code: owner.player_code,
+          owner_display_name: owner.display_name,
           signer_player_id: signer.id,
           signer_player_code: signer.player_code,
+          signer_display_name: signer.display_name,
           status: 'pending',
           created_at: '2026-12-17T10:12:00.000Z',
           expires_at: '2026-12-17T10:13:00.000Z',
@@ -196,6 +198,7 @@ function createInMemorySupabaseStub() {
           owner_player_id: req.owner_player_id,
           signer_player_id: req.signer_player_id,
           signer_player_code: req.signer_player_code,
+          signer_display_name: req.signer_display_name,
           signed_at: '2026-12-17T10:12:15.000Z',
         };
         signatures.push(sig);
@@ -277,9 +280,9 @@ describe('Game Lifecycle end-to-end service flow', () => {
     const game = await createGame('Holiday Party Bingo', env.client);
     expect(game.status).toBe('draft');
 
-    const qs = Array.from({ length: 16 }, (_, i) => `Question ${i + 1}`);
+    const qs = Array.from({ length: 9 }, (_, i) => `Question ${i + 1}`);
     const saved = await saveGameQuestions(game.id, qs, env.client);
-    expect(saved).toHaveLength(16);
+    expect(saved).toHaveLength(9);
 
     const lobbyGame = await openGameLobby(game.id, env.client);
     expect(lobbyGame.status).toBe('lobby');
@@ -310,7 +313,7 @@ describe('Game Lifecycle end-to-end service flow', () => {
     env.setActor('anon-alice', false);
     const restored = await getPlayerProgress(game.id, env.client);
     expect(restored.player.id).toBe(alice.id);
-    expect(restored.questions).toHaveLength(16);
+    expect(restored.questions).toHaveLength(9);
 
     // Signature request & approval
     const req = await createSignatureRequest(game.id, saved[0]!.id, bob.player_code, env.client);

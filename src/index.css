@@ -12,24 +12,46 @@
 }
 
 @theme {
-  --color-bg: light-dark(#fafaf9, #0c0a09);
-  --color-surface: light-dark(#ffffff, #1c1917);
-  --color-surface-muted: light-dark(#f5f5f4, #292524);
-  --color-border: light-dark(#e7e5e4, #44403c);
-  --color-text: light-dark(#1c1917, #fafaf9);
-  --color-text-muted: light-dark(#57534e, #a8a29e);
-  --color-primary: light-dark(#059669, #10b981);
-  --color-primary-hover: light-dark(#047857, #34d399);
-  --color-primary-soft: light-dark(#ecfdf5, #064e3b);
-  --color-accent: light-dark(#d97706, #f59e0b);
-  --color-accent-soft: light-dark(#fffbeb, #451a03);
-  --color-danger: light-dark(#dc2626, #f87171);
-  --color-danger-soft: light-dark(#fef2f2, #450a0a);
+  --color-pine: #14532d;
+  --color-forest: #166534;
+  --color-crimson: #b91c1c;
+  --color-burgundy: #7f1d1d;
+  --color-gold: #d4a72c;
+  --color-gold-hover: #c09420;
+  --color-snow: #fffaf0;
+  --color-cream: #fff7ed;
+
+  --color-bg: light-dark(#fff7ed, #0b1811);
+  --color-surface: light-dark(#fffaf0, #11261a);
+  --color-surface-muted: light-dark(#f6ead8, #193625);
+  --color-border: light-dark(#dec9a8, #2c523c);
+  --color-text: light-dark(#1a261e, #fffaf0);
+  --color-text-muted: light-dark(#4e5c52, #bfd1c3);
+
+  --color-primary: light-dark(#166534, #1c7a41);
+  --color-primary-hover: light-dark(#14532d, #228f4d);
+  --color-primary-deep: light-dark(#14532d, #0f3b21);
+  --color-primary-soft: light-dark(#e5f2e9, #133822);
+  --color-primary-border: light-dark(#8fb89d, #2f6e48);
+  --color-primary-text: light-dark(#14532d, #a7e8be);
+
+  --color-accent: light-dark(#d4a72c, #e6be4c);
+  --color-accent-text: light-dark(#7d5a06, #f5d676);
+  --color-accent-soft: light-dark(#fcf3d7, #33270a);
+  --color-accent-border: light-dark(#d4a72c, #9a781b);
+
+  --color-danger: light-dark(#b91c1c, #f07171);
+  --color-danger-bg: light-dark(#9f1d1d, #b91c1c);
+  --color-danger-hover: light-dark(#7f1d1d, #991b1b);
+  --color-danger-soft: light-dark(#fbe9e7, #3b1212);
+  --color-danger-border: light-dark(#e0a39f, #7f1d1d);
 }
 
 :root {
   color-scheme: light dark;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Nunito", ui-rounded, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  accent-color: var(--color-primary);
 }
 
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
@@ -50,26 +72,183 @@ html,
 body {
   margin: 0;
   padding: 0;
+  min-height: 100dvh;
   background-color: var(--color-bg);
   color: var(--color-text);
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Native modal dialog scroll containment */
+body {
+  background-image:
+    radial-gradient(60rem 36rem at 12% -8%, light-dark(rgb(212 167 44 / 0.14), rgb(212 167 44 / 0.09)), transparent 65%),
+    radial-gradient(52rem 34rem at 92% 4%, light-dark(rgb(20 83 45 / 0.1), rgb(22 101 52 / 0.22)), transparent 62%),
+    radial-gradient(48rem 32rem at 50% 105%, light-dark(rgb(185 28 28 / 0.06), rgb(127 29 29 / 0.14)), transparent 60%);
+}
+
+::selection {
+  background: color-mix(in oklab, #d4a72c 32%, transparent);
+}
+
+@layer components {
+  .font-display {
+    font-family: "Fraunces", Georgia, "Times New Roman", serif;
+    font-variation-settings: "SOFT" 60, "WONK" 1;
+    text-wrap: balance;
+  }
+
+  .btn-primary {
+    background-color: var(--color-primary);
+    color: var(--color-snow);
+    border-radius: 0.75rem;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgb(20 83 45 / 0.18);
+    transition: background-color 150ms ease, transform 120ms ease, opacity 150ms ease;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--color-primary-hover);
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+  .btn-primary:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .btn-secondary {
+    background-color: var(--color-surface);
+    color: var(--color-primary-text);
+    border: 1px solid var(--color-primary-border);
+    border-radius: 0.75rem;
+    font-weight: 600;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease, opacity 150ms ease;
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background-color: var(--color-primary-soft);
+    border-color: var(--color-primary);
+  }
+  .btn-secondary:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+  .btn-secondary:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .btn-destructive {
+    background-color: var(--color-danger-bg);
+    color: var(--color-snow);
+    border-radius: 0.75rem;
+    font-weight: 700;
+    transition: background-color 150ms ease, transform 120ms ease, opacity 150ms ease;
+  }
+  .btn-destructive:hover:not(:disabled) {
+    background-color: var(--color-danger-hover);
+  }
+  .btn-destructive:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+  .btn-destructive:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .btn-destructive-soft {
+    background-color: var(--color-danger-soft);
+    color: var(--color-danger);
+    border: 1px solid var(--color-danger-border);
+    border-radius: 0.75rem;
+    font-weight: 600;
+    transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease, opacity 150ms ease;
+  }
+  .btn-destructive-soft:hover:not(:disabled) {
+    border-color: var(--color-danger);
+  }
+  .btn-destructive-soft:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+  .btn-destructive-soft:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .btn-gold {
+    background-color: var(--color-gold);
+    color: #1a1405;
+    border-radius: 0.75rem;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgb(125 90 6 / 0.18);
+    transition: background-color 150ms ease, transform 120ms ease, opacity 150ms ease;
+  }
+  .btn-gold:hover:not(:disabled) {
+    background-color: var(--color-gold-hover);
+  }
+  .btn-gold:active:not(:disabled) {
+    transform: scale(0.99);
+  }
+  .btn-gold:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .festive-card {
+    border-radius: 1.5rem;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    box-shadow:
+      0 1px 2px rgb(20 83 45 / 0.06),
+      0 10px 26px -14px rgb(20 83 45 / 0.18);
+  }
+
+  .festive-ribbon {
+    height: 4px;
+    width: 100%;
+    background: repeating-linear-gradient(
+      115deg,
+      #b91c1c 0 12px,
+      #d4a72c 12px 24px,
+      #14532d 24px 36px
+    );
+  }
+
+  .festive-hero {
+    background: linear-gradient(155deg, #14532d 0%, #166534 62%, #0f3f22 100%);
+    color: #fffaf0;
+  }
+}
+
+/* Native modal dialog scroll containment & subtle festive backdrop */
 dialog:modal {
   overscroll-behavior: contain;
 }
 
 dialog::backdrop {
-  background: rgb(0 0 0 / 0.55);
-  backdrop-filter: blur(2px);
+  background: rgb(11 24 17 / 0.62);
+  backdrop-filter: blur(3px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
 dialog[open] {
   display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog:modal {
+    transition:
+      opacity 180ms ease-out,
+      transform 180ms ease-out,
+      overlay 180ms ease-out allow-discrete,
+      display 180ms ease-out allow-discrete;
+  }
+
+  @starting-style {
+    dialog[open]:modal {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
 }
 
 /* Popover polyfill / fallback visibility */
@@ -96,6 +275,10 @@ dialog[open] {
   outline-offset: 2px;
 }
 
+.on-dark :where(a:any-link, button, input, textarea, select, [tabindex]):focus-visible {
+  outline-color: var(--color-gold);
+}
+
 /* Prevent iOS zoom on form inputs */
 input,
 textarea,
@@ -104,14 +287,119 @@ select {
   font-size: max(1rem, 1em);
 }
 
-/* Accessible reduced motion */
+/* Compositor-only festive animations respecting reduced-motion */
+@keyframes snowfall-drift {
+  0% {
+    transform: translate3d(0, -10dvh, 0);
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 14px), 106dvh, 0);
+  }
+}
+
+@keyframes cell-complete-pop {
+  0% {
+    transform: scale(0.94);
+  }
+  55% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes line-gold-reveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes festive-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes soft-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.snowflake-particle {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .snowflake-particle {
+    animation-name: snowfall-drift;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  [data-paused="true"] .snowflake-particle {
+    animation-play-state: paused;
+  }
+
+  .animate-cell-pop {
+    animation: cell-complete-pop 360ms ease-out both;
+  }
+
+  .animate-line-reveal {
+    animation: line-gold-reveal 480ms ease-out both;
+  }
+
+  .animate-festive-enter {
+    animation: festive-enter 340ms ease-out both;
+  }
+
+  .animate-soft-pulse {
+    animation: soft-pulse 2s ease-in-out infinite;
+  }
+}
+
+.spinner-icon {
+  animation: spin-slow 0.9s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  .spinner-icon {
+    animation-duration: 3s;
+  }
+}
+
+@media (forced-colors: active) {
+  .festive-decorative {
+    display: none !important;
+  }
+
+  .festive-card,
+  .btn-primary,
+  .btn-secondary,
+  .btn-destructive,
+  .btn-destructive-soft,
+  .btn-gold {
+    border: 1px solid ButtonBorder !important;
   }
 }

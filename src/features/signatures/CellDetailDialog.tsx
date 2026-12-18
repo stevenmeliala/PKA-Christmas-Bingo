@@ -23,21 +23,26 @@ export function CellDetailDialog({
     >
       {question && signature ? (
         <div className="space-y-4">
-          <div className="rounded-2xl border border-emerald-500/30 bg-[var(--color-primary-soft)] p-4 text-sm font-medium">
+          <div className="rounded-2xl border border-[var(--color-primary-border)] bg-[var(--color-primary-soft)] p-4 text-sm font-semibold">
             {question.question_text}
           </div>
 
           <div className="flex items-center justify-between rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-4">
             <div className="flex items-center gap-2.5">
               <CheckCircle2
-                className="h-5 w-5 text-[var(--color-primary)]"
+                className="h-5 w-5 text-[var(--color-primary-text)]"
                 aria-hidden="true"
               />
               <div>
-                <p className="text-xs text-[var(--color-text-muted)]">Signed by Player</p>
-                <p className="font-mono text-lg font-bold tracking-wider">
-                  {signature.signer_player_code}
+                <p className="text-xs text-[var(--color-text-muted)]">Signed by</p>
+                <p className="text-lg font-bold">
+                  {signature.signer_display_name || signature.signer_player_code}
                 </p>
+                {signature.signer_display_name ? (
+                  <p className="font-mono text-xs text-[var(--color-text-muted)]">
+                    ID: {signature.signer_player_code}
+                  </p>
+                ) : null}
               </div>
             </div>
             <div className="text-right">
@@ -51,7 +56,7 @@ export function CellDetailDialog({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[var(--color-surface-muted)] px-4 py-2.5 text-sm font-semibold hover:bg-[var(--color-border)]"
+            className="btn-secondary inline-flex min-h-12 w-full items-center justify-center px-4 py-2.5 text-sm"
           >
             Done
           </button>

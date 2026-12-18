@@ -87,6 +87,7 @@ export function useAdminGame(gameId: string | undefined) {
       return;
     }
 
+    let hasSubscribedOnce = false;
     setConnectionState('connecting');
     const channel = supabase.channel(`admin:game:${gameId}`);
 
@@ -118,6 +119,10 @@ export function useAdminGame(gameId: string | undefined) {
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') {
           setConnectionState('connected');
+          if (hasSubscribedOnce) {
+            void refreshRosterAndLeaderboard();
+          }
+          hasSubscribedOnce = true;
         } else if (status === 'TIMED_OUT' || status === 'CHANNEL_ERROR') {
           setConnectionState('reconnecting');
         } else if (status === 'CLOSED') {
@@ -125,13 +130,26 @@ export function useAdminGame(gameId: string | undefined) {
         }
       });
 
+    const handleOnline = () => {
+      setConnectionState('reconnecting');
+      void refreshAll();
+    };
+    const handleOffline = () => {
+      setConnectionState('disconnected');
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
     return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
       if (debounceRef.current !== null) {
         window.clearTimeout(debounceRef.current);
       }
       void supabase?.removeChannel(channel);
     };
-  }, [gameId, scheduleRosterRefresh]);
+  }, [gameId, scheduleRosterRefresh, refreshRosterAndLeaderboard, refreshAll]);
 
   return {
     game,

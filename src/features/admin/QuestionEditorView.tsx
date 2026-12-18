@@ -125,11 +125,11 @@ export function QuestionEditorView({
     <section aria-labelledby="questions-heading" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="questions-heading" className="text-lg font-bold">
+          <h2 id="questions-heading" className="font-display text-lg font-bold">
             Bingo Board Questions ({trimmedValid.length} / {TOTAL_CELLS})
           </h2>
           <p className="text-xs text-[var(--color-text-muted)]">
-            Configure all 16 questions in 4×4 order (rows 1–4, left to right).
+            Configure all 9 questions in 3×3 order (rows 1–3, left to right).
           </p>
         </div>
 
@@ -137,10 +137,10 @@ export function QuestionEditorView({
           <button
             type="button"
             onClick={loadSample}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-2 text-xs font-semibold hover:bg-[var(--color-surface-muted)]"
+            className="btn-secondary inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 text-xs"
           >
-            <Sparkles className="h-4 w-4 text-[var(--color-accent)]" aria-hidden="true" />
-            <span>Load 16 Sample Questions</span>
+            <Sparkles className="h-4 w-4 text-[var(--color-accent-text)]" aria-hidden="true" />
+            <span>Load 9 Sample Questions</span>
           </button>
         ) : null}
       </div>
@@ -155,7 +155,7 @@ export function QuestionEditorView({
       {error ? (
         <div
           role="alert"
-          className="rounded-2xl border border-red-500/40 bg-[var(--color-danger-soft)] p-3.5 text-sm"
+          className="rounded-2xl border border-[var(--color-danger-border)] bg-[var(--color-danger-soft)] p-3.5 text-sm"
         >
           {error}
         </div>
@@ -164,8 +164,8 @@ export function QuestionEditorView({
       <form onSubmit={handleSave} className="space-y-2.5" noValidate>
         <ol className="space-y-2">
           {items.map((text, idx) => {
-            const row = Math.floor(idx / 4) + 1;
-            const col = (idx % 4) + 1;
+            const row = Math.floor(idx / 3) + 1;
+            const col = (idx % 3) + 1;
             const fieldId = `question-input-${idx}`;
             return (
               <li
@@ -219,7 +219,7 @@ export function QuestionEditorView({
                       type="button"
                       onClick={() => removeItem(idx)}
                       aria-label={`Remove question ${idx + 1}`}
-                      className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)]"
+                      className="btn-destructive-soft inline-flex min-h-10 min-w-10 items-center justify-center"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -236,7 +236,7 @@ export function QuestionEditorView({
               type="button"
               disabled={items.length >= TOTAL_CELLS}
               onClick={addItem}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-2 text-sm font-medium hover:bg-[var(--color-surface-muted)] disabled:opacity-40"
+              className="btn-secondary inline-flex min-h-11 items-center gap-1.5 px-4 py-2 text-sm"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               <span>Add Question ({items.length}/{TOTAL_CELLS})</span>
@@ -246,10 +246,10 @@ export function QuestionEditorView({
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-60"
+                className="btn-primary inline-flex min-h-12 items-center gap-2 px-5 py-2.5 text-sm"
               >
                 <Save className="h-4 w-4" aria-hidden="true" />
-                <span>{saving ? 'Saving...' : 'Save 16 Questions'}</span>
+                <span>{saving ? 'Saving...' : 'Save 9 Questions'}</span>
               </button>
 
               {gameStatus === 'draft' ? (
@@ -257,7 +257,7 @@ export function QuestionEditorView({
                   type="button"
                   disabled={!canOpenLobby || openingLobby}
                   onClick={() => void handleOpenLobby()}
-                  className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[var(--color-accent)] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-45"
+                  className="btn-gold inline-flex min-h-12 items-center gap-2 px-5 py-2.5 text-sm"
                 >
                   <span>{openingLobby ? 'Opening...' : 'Open Lobby'}</span>
                 </button>

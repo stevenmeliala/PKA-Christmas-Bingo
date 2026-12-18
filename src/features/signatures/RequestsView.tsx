@@ -55,13 +55,13 @@ export function RequestsView({
               return (
                 <li
                   key={req.id}
-                  className="rounded-2xl border-2 border-[var(--color-accent)] bg-[var(--color-surface)] p-4 shadow-sm"
+                  className="festive-card border-2 border-[var(--color-accent-border)] p-4"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-[var(--color-accent)]">
-                      From Player{' '}
-                      <span className="font-mono text-sm font-bold tracking-wider">
-                        {req.owner_player_code}
+                    <span className="text-xs font-bold text-[var(--color-accent-text)]">
+                      From{' '}
+                      <span className="text-sm font-bold text-[var(--color-text)]">
+                        {req.owner_display_name || req.owner_player_code}
                       </span>
                     </span>
                     <span className="font-mono text-xs font-semibold tabular-nums text-[var(--color-text-muted)]">
@@ -70,7 +70,7 @@ export function RequestsView({
                   </div>
 
                   <p className="mt-1.5 text-sm font-medium text-[var(--color-text-muted)]">
-                    A participant wants you to confirm a shared answer.
+                    Someone wants your Christmas signature!
                   </p>
 
                   {question ? (
@@ -92,21 +92,21 @@ export function RequestsView({
                   <div className="mt-3 grid grid-cols-2 gap-2.5">
                     <button
                       type="button"
-                      disabled={isBusy || secs === 0}
-                      onClick={() => onApprove(req.id)}
-                      className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[var(--color-primary-hover)] disabled:opacity-60"
+                      disabled={isBusy}
+                      onClick={() => onReject(req.id)}
+                      className="btn-destructive inline-flex min-h-12 items-center justify-center gap-1.5 px-4 py-2.5 text-sm"
                     >
-                      <Check className="h-4 w-4" aria-hidden="true" />
-                      <span>Approve</span>
+                      <X className="h-4 w-4" aria-hidden="true" />
+                      <span>Decline</span>
                     </button>
                     <button
                       type="button"
-                      disabled={isBusy}
-                      onClick={() => onReject(req.id)}
-                      className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-4 py-2.5 text-sm font-semibold hover:bg-[var(--color-border)] disabled:opacity-60"
+                      disabled={isBusy || secs === 0}
+                      onClick={() => onApprove(req.id)}
+                      className="btn-primary inline-flex min-h-12 items-center justify-center gap-1.5 px-4 py-2.5 text-sm"
                     >
-                      <X className="h-4 w-4" aria-hidden="true" />
-                      <span>Reject</span>
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                      <span>Accept</span>
                     </button>
                   </div>
                 </li>
@@ -141,10 +141,10 @@ export function RequestsView({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 text-xs">
                       <span className="text-[var(--color-text-muted)]">Sent to</span>
-                      <span className="font-mono font-bold tracking-wider">
-                        {req.signer_player_code}
+                      <span className="font-semibold">
+                        {req.signer_display_name || req.signer_player_code}
                       </span>
-                      <span className="inline-flex items-center gap-1 font-mono text-[var(--color-accent)] tabular-nums">
+                      <span className="inline-flex items-center gap-1 font-mono text-[var(--color-accent-text)] tabular-nums">
                         <Clock className="h-3 w-3" aria-hidden="true" />
                         {secs}s
                       </span>
@@ -159,7 +159,7 @@ export function RequestsView({
                     type="button"
                     disabled={isBusy}
                     onClick={() => onCancel(req.id)}
-                    className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-[var(--color-border)] px-3 py-2 text-xs font-semibold text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)] disabled:opacity-60"
+                    className="btn-destructive-soft inline-flex min-h-11 shrink-0 items-center justify-center px-3 py-2 text-xs"
                   >
                     Cancel
                   </button>
@@ -179,7 +179,9 @@ export function RequestsView({
             {history.slice(0, 15).map((req) => {
               const question = questionsById.get(req.question_id);
               const isOutgoing = req.owner_player_id === playerId;
-              const peerCode = isOutgoing ? req.signer_player_code : req.owner_player_code;
+              const peerName = isOutgoing
+                ? req.signer_display_name || req.signer_player_code
+                : req.owner_display_name || req.owner_player_code;
               return (
                 <li
                   key={req.id}
@@ -190,7 +192,7 @@ export function RequestsView({
                       <span className="text-[var(--color-text-muted)]">
                         {isOutgoing ? 'To' : 'From'}
                       </span>
-                      <span className="font-mono font-bold">{peerCode}</span>
+                      <span className="font-semibold">{peerName}</span>
                       <span className="text-[var(--color-text-muted)] tabular-nums">
                         {formatClockTime(req.responded_at ?? req.created_at)}
                       </span>

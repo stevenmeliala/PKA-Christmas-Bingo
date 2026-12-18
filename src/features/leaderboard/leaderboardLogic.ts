@@ -27,7 +27,7 @@ export function rankQualifiers(
   qualifiers: readonly QualifierInput[],
   includeDisplayName = false,
 ): LeaderboardEntry[] {
-  const qualified = qualifiers.filter((q) => q.completed_line_count >= 4);
+  const qualified = qualifiers.filter((q) => q.completed_line_count >= 3);
 
   const deduped = new Map<string, QualifierInput>();
   for (const item of qualified) {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import QRCode from 'qrcode';
-import { Check, Copy, Download, ExternalLink, QrCode } from 'lucide-react';
+import { Check, Copy, Download, ExternalLink, Maximize2, QrCode } from 'lucide-react';
 
 interface QrCodeCardProps {
   gameId: string;
@@ -22,7 +23,7 @@ export function QrCodeCard({ gameId, gameTitle }: QrCodeCardProps) {
       width: 512,
       margin: 2,
       color: {
-        dark: '#1c1917',
+        dark: '#14532d',
         light: '#ffffff',
       },
     })
@@ -62,11 +63,11 @@ export function QrCodeCard({ gameId, gameTitle }: QrCodeCardProps) {
   return (
     <section
       aria-labelledby="qr-heading"
-      className="rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-sm"
+      className="festive-card p-5"
     >
       <div className="flex items-center gap-2">
-        <QrCode className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
-        <h2 id="qr-heading" className="text-base font-bold">
+        <QrCode className="h-4 w-4 text-[var(--color-primary-text)]" aria-hidden="true" />
+        <h2 id="qr-heading" className="font-display text-base font-bold">
           Participant Joining QR Code
         </h2>
       </div>
@@ -76,7 +77,7 @@ export function QrCodeCard({ gameId, gameTitle }: QrCodeCardProps) {
       </p>
 
       <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:items-start">
-        <div className="shrink-0 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white p-3">
+        <div className="shrink-0 overflow-hidden rounded-2xl border-2 border-[var(--color-accent-border)] bg-white p-3">
           {qrDataUrl ? (
             <img
               src={qrDataUrl}
@@ -86,7 +87,7 @@ export function QrCodeCard({ gameId, gameTitle }: QrCodeCardProps) {
               className="h-44 w-44"
             />
           ) : (
-            <div className="flex h-44 w-44 items-center justify-center text-xs text-stone-500">
+            <div className="flex h-44 w-44 items-center justify-center text-xs text-[#4E5C52]">
               Generating QR...
             </div>
           )}
@@ -103,14 +104,24 @@ export function QrCodeCard({ gameId, gameTitle }: QrCodeCardProps) {
           </div>
 
           <div className="flex flex-wrap gap-2">
+            <Link
+              to={`/admin/games/${gameId}/qr`}
+              target="_blank"
+              rel="noreferrer"
+              className="btn-primary inline-flex min-h-11 items-center gap-1.5 px-4 py-2 text-xs"
+            >
+              <Maximize2 className="h-4 w-4" aria-hidden="true" />
+              <span>Show QR Only</span>
+            </Link>
+
             <button
               type="button"
               onClick={() => void handleCopy()}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-2 text-xs font-semibold hover:bg-[var(--color-surface-muted)]"
+              className="btn-secondary inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 text-xs"
             >
               {copied ? (
                 <>
-                  <Check className="h-4 w-4 text-[var(--color-primary)]" aria-hidden="true" />
+                  <Check className="h-4 w-4 text-[var(--color-primary-text)]" aria-hidden="true" />
                   <span>Copied URL</span>
                 </>
               ) : (
@@ -125,7 +136,7 @@ export function QrCodeCard({ gameId, gameTitle }: QrCodeCardProps) {
               type="button"
               disabled={!qrDataUrl}
               onClick={handleDownload}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-2 text-xs font-semibold hover:bg-[var(--color-surface-muted)] disabled:opacity-50"
+              className="btn-secondary inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 text-xs"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>Download QR</span>
@@ -135,7 +146,7 @@ export function QrCodeCard({ gameId, gameTitle }: QrCodeCardProps) {
               href={joinUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-2 text-xs font-semibold hover:bg-[var(--color-surface-muted)]"
+              className="btn-secondary inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 text-xs"
             >
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
               <span>Preview</span>

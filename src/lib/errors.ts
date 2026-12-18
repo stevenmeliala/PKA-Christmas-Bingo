@@ -9,6 +9,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   PLAYER_NOT_FOUND: 'No participant with that Player ID was found in this game.',
   QUESTION_NOT_FOUND: 'That question does not belong to this game.',
   CANNOT_SIGN_OWN_CARD: 'You cannot sign your own Bingo cell.',
+  SIGNER_ALREADY_USED: 'This person has already signed a square on your board. Ask someone else!',
   CELL_ALREADY_SIGNED: 'This Bingo square has already been signed.',
   DUPLICATE_REQUEST: 'You already have a pending request to that player for this square.',
   RATE_LIMITED: 'You are sending requests too quickly. Wait a moment or cancel a pending request.',

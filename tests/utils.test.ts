@@ -4,16 +4,17 @@ import { escapeCsvCell } from '../src/utils/csv';
 import { formatElapsed, formatRemainingSeconds } from '../src/utils/time';
 
 describe('playerCode utilities', () => {
-  it('normalizes lowercase and strips punctuation', () => {
-    expect(normalizePlayerCode(' k7-p2 ')).toBe('K7P2');
+  it('strips non-digits during normalization', () => {
+    expect(normalizePlayerCode(' 48-29 ')).toBe('4829');
+    expect(normalizePlayerCode('ab12cd34')).toBe('1234');
   });
 
-  it('accepts unambiguous 4-char codes and rejects 0/O/1/I/L', () => {
-    expect(isValidPlayerCode('K7P2')).toBe(true);
-    expect(isValidPlayerCode('M4X8')).toBe(true);
-    expect(isValidPlayerCode('0OIL')).toBe(false);
-    expect(isValidPlayerCode('K7P')).toBe(false);
-    expect(isValidPlayerCode('K7P29')).toBe(false);
+  it('accepts 4-digit numeric codes and rejects letters or wrong lengths', () => {
+    expect(isValidPlayerCode('4829')).toBe(true);
+    expect(isValidPlayerCode('0007')).toBe(true);
+    expect(isValidPlayerCode('K7P2')).toBe(false);
+    expect(isValidPlayerCode('123')).toBe(false);
+    expect(isValidPlayerCode('12345')).toBe(false);
   });
 });
 

@@ -61,7 +61,7 @@ export function validateSignatureRequest(params: {
     return {
       valid: false,
       code: 'INVALID_INPUT',
-      message: 'Enter a valid 4-character Player ID (e.g. K7P2).',
+      message: 'Enter a valid 4-digit Player ID (e.g. 4829).',
     };
   }
 
@@ -89,6 +89,17 @@ export function validateSignatureRequest(params: {
       valid: false,
       code: 'CELL_ALREADY_SIGNED',
       message: 'This Bingo cell is already completed.',
+    };
+  }
+
+  const signerAlreadyUsed = existingSignatures.some(
+    (s) => s.owner_player_id === ownerPlayer.id && s.signer_player_code === normalizedCode,
+  );
+  if (signerAlreadyUsed) {
+    return {
+      valid: false,
+      code: 'SIGNER_ALREADY_USED',
+      message: 'This person has already signed a square on your board. Ask someone else!',
     };
   }
 
@@ -205,6 +216,20 @@ export function validateRequestTransition(params: {
         valid: false,
         code: 'CELL_ALREADY_SIGNED',
         message: 'This Bingo cell has already been signed.',
+      };
+    }
+
+    const signerAlreadyUsed = existingSignatures.some(
+      (s) =>
+        s.game_id === request.game_id &&
+        s.owner_player_id === request.owner_player_id &&
+        s.signer_player_id === request.signer_player_id,
+    );
+    if (signerAlreadyUsed) {
+      return {
+        valid: false,
+        code: 'SIGNER_ALREADY_USED',
+        message: "You have already signed a square on this person's board.",
       };
     }
   }

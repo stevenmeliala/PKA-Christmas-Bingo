@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Check, Pencil, X } from 'lucide-react';
+import { ArrowLeft, Check, Pencil, QrCode, Trophy, X } from 'lucide-react';
+import { FestiveBackdrop, HollyAccent } from '../components/ChristmasDecor';
 import { ConnectionBadge } from '../components/ConnectionBadge';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { LoadingSpinner } from '../components/LoadingSpinner';
@@ -19,7 +20,6 @@ import { LobbyMonitorView } from '../features/admin/LobbyMonitorView';
 import { QuestionEditorView } from '../features/admin/QuestionEditorView';
 import { useAdminGame } from '../hooks/useAdminGame';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { useToast } from '../hooks/useToast';
 import { getErrorMessage } from '../lib/errors';
 import { cn } from '../utils/cn';
 
@@ -27,7 +27,6 @@ type AdminTab = 'questions' | 'lobby' | 'live' | 'results';
 
 export function AdminGamePage() {
   const { gameId } = useParams<{ gameId: string }>();
-  const { notify } = useToast();
   const {
     game,
     setGame,
@@ -47,6 +46,7 @@ export function AdminGamePage() {
   const [tab, setTab] = useState<AdminTab>('questions');
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState('');
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useDocumentTitle(game ? `Admin: ${game.title}` : 'Manage Game');
 
@@ -62,6 +62,7 @@ export function AdminGamePage() {
   if (loading) {
     return (
       <main id="main-content" tabIndex={-1} className="mx-auto max-w-4xl px-4 py-12">
+        <FestiveBackdrop />
         <LoadingSpinner label="Loading game console..." />
       </main>
     );
@@ -70,9 +71,10 @@ export function AdminGamePage() {
   if (error || !game) {
     return (
       <main id="main-content" tabIndex={-1} className="mx-auto max-w-4xl px-4 py-8">
+        <FestiveBackdrop />
         <Link
           to="/admin"
-          className="mb-4 inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-[var(--color-text-muted)]"
+          className="btn-secondary mb-4 inline-flex min-h-10 items-center gap-1.5 px-3 py-1.5 text-sm"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Back to Dashboard</span>
@@ -89,87 +91,105 @@ export function AdminGamePage() {
 
   const handleRename = async (e: FormEvent) => {
     e.preventDefault();
+    setActionError(null);
     try {
       const updated = await updateGameTitle(game.id, titleDraft);
       setGame(updated);
       setEditingTitle(false);
-      notify({ title: 'Title updated', tone: 'success' });
     } catch (err) {
-      notify({ title: 'Rename failed', message: getErrorMessage(err), tone: 'error' });
+      setActionError(getErrorMessage(err));
     }
   };
 
   const handleSaveQuestions = async (texts: string[]) => {
     const saved = await saveGameQuestions(game.id, texts);
     setQuestions(saved);
-    notify({ title: '16 questions saved', tone: 'success' });
   };
 
   const handleOpenLobby = async () => {
     const updated = await openGameLobby(game.id);
     setGame(updated);
     setTab('lobby');
-    notify({
-      title: 'Lobby opened',
-      message: 'Participants can now scan the QR code to join.',
-      tone: 'success',
-    });
   };
 
   const handleRemovePlayer = async (playerId: string) => {
+    setActionError(null);
     try {
       await removePlayer(game.id, playerId);
       setRoster((prev) => prev.filter((p) => p.id !== playerId));
-      notify({ title: 'Participant removed', tone: 'info' });
     } catch (err) {
-      notify({ title: 'Could not remove', message: getErrorMessage(err), tone: 'error' });
+      setActionError(getErrorMessage(err));
     }
   };
 
   const handleStartGame = async () => {
+    setActionError(null);
     try {
       const updated = await startGame(game.id);
       setGame(updated);
       setTab('live');
-      notify({ title: 'Game started!', message: 'All players received the start event.', tone: 'success' });
     } catch (err) {
-      notify({ title: 'Start failed', message: getErrorMessage(err), tone: 'error' });
+      setActionError(getErrorMessage(err));
     }
   };
 
   const handleEndGame = async () => {
+    setActionError(null);
     try {
       const res = await endGame(game.id);
       setGame(res.game);
       setLeaderboard(res.leaderboard);
       setTab('results');
-      notify({ title: 'Game ended', message: 'Final leaderboard published.', tone: 'info' });
     } catch (err) {
-      notify({ title: 'End game failed', message: getErrorMessage(err), tone: 'error' });
+      setActionError(getErrorMessage(err));
     }
   };
 
   const tabs: Array<{ id: AdminTab; label: string; visible: boolean }> = [
-    { id: 'questions', label: `Questions (${questions.length}/16)`, visible: true },
+    { id: 'questions', label: `Questions (${questions.length}/9)`, visible: true },
     { id: 'lobby', label: `Lobby & QR (${game.participant_count})`, visible: game.status !== 'draft' },
     { id: 'live', label: 'Live Monitor', visible: game.status === 'running' },
     { id: 'results', label: 'Final Results', visible: game.status === 'ended' },
   ];
 
   return (
-    <div className="min-h-dvh">
-      <header className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+    <div className="relative min-h-dvh">
+      <FestiveBackdrop />
+
+      <header className="festive-hero on-dark shadow-md">
         <div className="mx-auto max-w-4xl px-4 py-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Link
               to="/admin"
-              className="inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[#FFFAF0]/25 bg-[#0C351C]/50 px-3 py-1 text-xs font-semibold text-[#FFFAF0]/90 transition-colors hover:bg-[#0C351C]/80 hover:text-[#FFFAF0]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>All Games</span>
             </Link>
-            <div className="flex items-center gap-2">
-              <ConnectionBadge state={connectionState} />
+            <div className="flex flex-wrap items-center gap-2">
+              {game.status === 'running' || game.status === 'ended' ? (
+                <Link
+                  to={`/admin/games/${game.id}/leaderboard`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-8 items-center gap-1 rounded-full border border-[#D4A72C]/70 bg-[#0C351C]/65 px-3 py-0.5 text-xs font-semibold text-[#FFFAF0] hover:bg-[#0C351C]/90"
+                >
+                  <Trophy className="h-3.5 w-3.5 text-[#FCE9A8]" aria-hidden="true" />
+                  <span>Leaderboard Screen</span>
+                </Link>
+              ) : null}
+              {game.status !== 'draft' ? (
+                <Link
+                  to={`/admin/games/${game.id}/qr`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-8 items-center gap-1 rounded-full border border-[#FFFAF0]/35 bg-[#0C351C]/65 px-3 py-0.5 text-xs font-semibold text-[#FFFAF0] hover:bg-[#0C351C]/90"
+                >
+                  <QrCode className="h-3.5 w-3.5 text-[#FCE9A8]" aria-hidden="true" />
+                  <span>Show QR Only</span>
+                </Link>
+              ) : null}
+              <ConnectionBadge state={connectionState} onDark />
               <GameStatusBadge status={game.status} />
             </div>
           </div>
@@ -187,12 +207,12 @@ export function AdminGamePage() {
                   maxLength={100}
                   autoFocus
                   onChange={(e) => setTitleDraft(e.target.value)}
-                  className="min-w-0 flex-1 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 text-base font-bold"
+                  className="min-w-0 flex-1 rounded-xl border border-[#D4A72C] bg-[#FFFAF0] px-3 py-1.5 text-base font-bold text-[#1A261E]"
                 />
                 <button
                   type="submit"
                   aria-label="Save title"
-                  className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl bg-[var(--color-primary)] text-white"
+                  className="btn-gold inline-flex min-h-10 min-w-10 items-center justify-center"
                 >
                   <Check className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -203,20 +223,23 @@ export function AdminGamePage() {
                     setEditingTitle(false);
                     setTitleDraft(game.title);
                   }}
-                  className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-[var(--color-border)]"
+                  className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-[#FFFAF0]/35 bg-[#0C351C]/60 text-[#FFFAF0] hover:bg-[#0C351C]/90"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </form>
             ) : (
               <div className="flex items-center gap-2">
-                <h1 className="text-xl font-extrabold tracking-tight">{game.title}</h1>
+                <HollyAccent className="h-4 w-6 shrink-0" />
+                <h1 className="font-display text-xl font-extrabold tracking-tight text-[#FFFAF0] sm:text-2xl">
+                  {game.title}
+                </h1>
                 {canEditTitle ? (
                   <button
                     type="button"
                     aria-label="Rename game"
                     onClick={() => setEditingTitle(true)}
-                    className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg text-[var(--color-text-muted)] hover:bg-[var(--color-surface-muted)]"
+                    className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg text-[#FFFAF0]/80 hover:bg-[#0C351C]/60 hover:text-[#FFFAF0]"
                   >
                     <Pencil className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -233,12 +256,15 @@ export function AdminGamePage() {
                   key={t.id}
                   type="button"
                   aria-current={tab === t.id ? 'page' : undefined}
-                  onClick={() => setTab(t.id)}
+                  onClick={() => {
+                    setActionError(null);
+                    setTab(t.id);
+                  }}
                   className={cn(
-                    'min-h-10 rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                    'min-h-10 rounded-xl border px-3.5 py-1.5 text-xs font-bold transition-colors',
                     tab === t.id
-                      ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]'
-                      : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] hover:text-[var(--color-text)]',
+                      ? 'border-[var(--color-gold)] bg-[#FFFAF0] text-[#14532D] shadow-sm'
+                      : 'border-[#FFFAF0]/25 bg-[#0C351C]/45 text-[#FFFAF0]/85 hover:bg-[#0C351C]/75 hover:text-[#FFFAF0]',
                   )}
                 >
                   {t.label}
@@ -246,9 +272,15 @@ export function AdminGamePage() {
               ))}
           </nav>
         </div>
+        <div className="festive-ribbon" aria-hidden="true" />
       </header>
 
       <main id="main-content" tabIndex={-1} className="mx-auto max-w-4xl px-4 py-6">
+        {actionError ? (
+          <div className="mb-4">
+            <ErrorBanner message={actionError} />
+          </div>
+        ) : null}
         {tab === 'questions' ? (
           <QuestionEditorView
             gameStatus={game.status}

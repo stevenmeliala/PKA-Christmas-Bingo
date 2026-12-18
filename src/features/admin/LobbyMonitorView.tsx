@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Play, Trash2, Users } from 'lucide-react';
-import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { EmptyState } from '../../components/EmptyState';
 import type { Game, RosterPlayer } from '../../types/domain';
 import { formatClockTime } from '../../utils/time';
@@ -21,48 +20,39 @@ export function LobbyMonitorView({
   onRemovePlayer,
   onStartGame,
 }: LobbyMonitorViewProps) {
-  const [confirmStartOpen, setConfirmStartOpen] = useState(false);
-  const [playerToRemove, setPlayerToRemove] = useState<RosterPlayer | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [removingId, setRemovingId] = useState<string | null>(null);
 
-  const handleConfirmStart = async () => {
-    setBusy(true);
+  const handleStart = async () => {
+    setStarting(true);
     try {
       await onStartGame();
-      setConfirmStartOpen(false);
     } finally {
-      setBusy(false);
+      setStarting(false);
     }
   };
 
-  const handleConfirmRemove = async () => {
-    if (!playerToRemove) return;
-    setBusy(true);
+  const handleRemove = async (playerId: string) => {
+    setRemovingId(playerId);
     try {
-      await onRemovePlayer(playerToRemove.id);
-      setPlayerToRemove(null);
+      await onRemovePlayer(playerId);
     } finally {
-      setBusy(false);
+      setRemovingId(null);
     }
   };
-
-  const startWarning =
-    roster.length < 2
-      ? `Only ${roster.length} participant${roster.length === 1 ? '' : 's'} registered so far. Once started, questions are locked and new participants cannot join.`
-      : `All ${roster.length} registered participants will enter the active game immediately. Questions will lock and late joining will close.`;
 
   return (
     <div className="space-y-6">
       <QrCodeCard gameId={game.id} gameTitle={game.title} />
 
-      <section className="rounded-3xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-sm">
+      <section className="festive-card p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
+            <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-primary-soft)] text-[var(--color-primary-text)]">
               <Users className="h-6 w-6" aria-hidden="true" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+              <p className="text-xs font-bold uppercase tracking-wide text-[var(--color-text-muted)]">
                 Registered Participants
               </p>
               <p className="text-2xl font-extrabold tabular-nums">
@@ -73,19 +63,19 @@ export function LobbyMonitorView({
 
           <button
             type="button"
-            disabled={game.status !== 'lobby' || questionCount !== 16}
-            onClick={() => setConfirmStartOpen(true)}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--color-primary)] px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-[var(--color-primary-hover)] disabled:opacity-50"
+            disabled={starting || game.status !== 'lobby' || questionCount !== 9}
+            onClick={() => void handleStart()}
+            className="btn-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm"
           >
             <Play className="h-4 w-4" aria-hidden="true" />
-            <span>Start Game Now</span>
+            <span>{starting ? 'Starting...' : 'Start Game Now'}</span>
           </button>
         </div>
       </section>
 
       <section aria-labelledby="roster-heading" className="space-y-3">
         <div>
-          <h2 id="roster-heading" className="text-base font-bold">
+          <h2 id="roster-heading" className="font-display text-base font-bold">
             Private Participant List ({roster.length})
           </h2>
           <p className="text-xs text-[var(--color-text-muted)]">
@@ -101,11 +91,11 @@ export function LobbyMonitorView({
             description="Share the joining QR code or link above. Registered players will appear here live."
           />
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]">
+          <div className="festive-card overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <caption className="visually-hidden">Private lobby participant roster</caption>
               <thead>
-                <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-muted)] text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                <tr className="border-b border-[var(--color-border)] bg-[var(--color-primary-soft)]/70 text-xs font-bold uppercase tracking-wide text-[var(--color-primary-text)]">
                   <th scope="col" className="px-4 py-3">Player ID</th>
                   <th scope="col" className="px-4 py-3">Display Name</th>
                   <th scope="col" className="px-4 py-3">Joined</th>
@@ -125,12 +115,13 @@ export function LobbyMonitorView({
                     <td className="px-4 py-3 text-right">
                       <button
                         type="button"
-                        onClick={() => setPlayerToRemove(p)}
+                        disabled={removingId === p.id || starting}
+                        onClick={() => void handleRemove(p.id)}
                         aria-label={`Remove ${p.display_name} (${p.player_code})`}
-                        className="inline-flex min-h-10 items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold text-[var(--color-danger)] hover:bg-[var(--color-danger-soft)]"
+                        className="btn-destructive-soft inline-flex min-h-10 items-center gap-1 px-3 py-1.5 text-xs"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Remove</span>
+                        <span>{removingId === p.id ? 'Removing...' : 'Remove'}</span>
                       </button>
                     </td>
                   </tr>
@@ -140,31 +131,6 @@ export function LobbyMonitorView({
           </div>
         )}
       </section>
-
-      <ConfirmDialog
-        open={confirmStartOpen}
-        onCancel={() => setConfirmStartOpen(false)}
-        onConfirm={() => void handleConfirmStart()}
-        title="Start Bingo Game?"
-        description={startWarning}
-        confirmLabel="Start Game"
-        loading={busy}
-      />
-
-      <ConfirmDialog
-        open={Boolean(playerToRemove)}
-        onCancel={() => setPlayerToRemove(null)}
-        onConfirm={() => void handleConfirmRemove()}
-        title="Remove Participant?"
-        description={
-          playerToRemove
-            ? `Remove ${playerToRemove.display_name} (${playerToRemove.player_code}) from the lobby?`
-            : ''
-        }
-        confirmLabel="Remove"
-        tone="danger"
-        loading={busy}
-      />
     </div>
   );
 }

@@ -40,8 +40,10 @@ export interface SignatureRequest {
   question_id: string;
   owner_player_id: string;
   owner_player_code: string;
+  owner_display_name: string;
   signer_player_id: string;
   signer_player_code: string;
+  signer_display_name: string;
   status: SignatureRequestStatus;
   created_at: string;
   expires_at: string;
@@ -55,6 +57,7 @@ export interface Signature {
   owner_player_id: string;
   signer_player_id: string;
   signer_player_code: string;
+  signer_display_name: string;
   signed_at: string;
 }
 
@@ -114,7 +117,7 @@ export interface BingoLine {
   id: string;
   kind: BingoLineKind;
   label: string;
-  positions: readonly [number, number, number, number];
+  positions: readonly [number, number, number];
 }
 
 export interface BingoLineResult {

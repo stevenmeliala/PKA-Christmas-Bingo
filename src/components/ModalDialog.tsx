@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '../utils/cn';
+import { HollyAccent } from './ChristmasDecor';
 
 interface ModalDialogProps {
   open: boolean;
@@ -106,15 +107,19 @@ export function ModalDialog({
       aria-describedby={description ? descId : undefined}
       {...extraAttrs}
       className={cn(
-        'm-auto w-[calc(100%-2rem)] rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-0 text-[var(--color-text)] shadow-xl',
+        'festive-card m-auto w-[calc(100%-2rem)] overflow-hidden p-0 text-[var(--color-text)] shadow-xl',
         maxWidthClass,
       )}
     >
+      <div className="festive-ribbon" aria-hidden="true" />
       <div className="flex items-start justify-between gap-3 border-b border-[var(--color-border)] px-5 py-4">
         <div>
-          <h1 id={titleId} className="text-lg font-semibold leading-snug">
-            {title}
-          </h1>
+          <div className="flex items-center gap-2">
+            <HollyAccent className="h-4 w-6 shrink-0" />
+            <h1 id={titleId} className="font-display text-lg font-bold leading-snug">
+              {title}
+            </h1>
+          </div>
           {description ? (
             <p id={descId} className="mt-1 text-sm text-[var(--color-text-muted)]">
               {description}

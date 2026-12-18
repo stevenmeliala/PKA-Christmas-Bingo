@@ -8,22 +8,26 @@ const GAME_STATUS_META: Record<
 > = {
   draft: {
     label: 'Draft',
-    classes: 'border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-text-muted)]',
+    classes:
+      'border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-text-muted)]',
     icon: FileEdit,
   },
   lobby: {
     label: 'Lobby Open',
-    classes: 'border-amber-500/40 bg-[var(--color-accent-soft)] text-[var(--color-accent)]',
+    classes:
+      'border-[var(--color-accent-border)] bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]',
     icon: Clock,
   },
   running: {
     label: 'Live',
-    classes: 'border-emerald-500/40 bg-[var(--color-primary-soft)] text-[var(--color-primary)]',
+    classes:
+      'border-[var(--color-primary-border)] bg-[var(--color-primary-soft)] text-[var(--color-primary-text)]',
     icon: Play,
   },
   ended: {
     label: 'Ended',
-    classes: 'border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-text)]',
+    classes:
+      'border-[var(--color-danger-border)] bg-[var(--color-danger-soft)] text-[var(--color-danger)]',
     icon: Trophy,
   },
 };
@@ -50,27 +54,32 @@ const REQUEST_STATUS_META: Record<
 > = {
   pending: {
     label: 'Pending',
-    classes: 'border-amber-500/40 bg-[var(--color-accent-soft)] text-[var(--color-accent)]',
+    classes:
+      'border-[var(--color-accent-border)] bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]',
     icon: Clock,
   },
   approved: {
     label: 'Approved',
-    classes: 'border-emerald-500/40 bg-[var(--color-primary-soft)] text-[var(--color-primary)]',
+    classes:
+      'border-[var(--color-primary-border)] bg-[var(--color-primary-soft)] text-[var(--color-primary-text)]',
     icon: CheckCircle2,
   },
   rejected: {
     label: 'Declined',
-    classes: 'border-red-500/40 bg-[var(--color-danger-soft)] text-[var(--color-danger)]',
+    classes:
+      'border-[var(--color-danger-border)] bg-[var(--color-danger-soft)] text-[var(--color-danger)]',
     icon: XCircle,
   },
   cancelled: {
     label: 'Cancelled',
-    classes: 'border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-text-muted)]',
+    classes:
+      'border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-text-muted)]',
     icon: XCircle,
   },
   expired: {
     label: 'Expired',
-    classes: 'border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-text-muted)]',
+    classes:
+      'border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-text-muted)]',
     icon: Clock,
   },
 };

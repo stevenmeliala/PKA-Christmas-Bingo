@@ -14,7 +14,7 @@ const alice: Player = {
   id: 'p-alice',
   game_id: 'g1',
   auth_user_id: 'u-alice',
-  player_code: 'K7P2',
+  player_code: '4829',
   display_name: 'Alice',
   joined_at: '2026-12-17T11:50:00.000Z',
 };
@@ -23,7 +23,7 @@ const bob: Player = {
   id: 'p-bob',
   game_id: 'g1',
   auth_user_id: 'u-bob',
-  player_code: 'M4X8',
+  player_code: '7301',
   display_name: 'Bob',
   joined_at: '2026-12-17T11:51:00.000Z',
 };
@@ -32,7 +32,7 @@ const charlie: Player = {
   id: 'p-charlie',
   game_id: 'g1',
   auth_user_id: 'u-charlie',
-  player_code: 'R9T3',
+  player_code: '1945',
   display_name: 'Charlie',
   joined_at: '2026-12-17T11:52:00.000Z',
 };
@@ -50,8 +50,10 @@ function makeRequest(overrides: Partial<SignatureRequest> = {}): SignatureReques
     question_id: 'q1',
     owner_player_id: alice.id,
     owner_player_code: alice.player_code,
+    owner_display_name: alice.display_name,
     signer_player_id: bob.id,
     signer_player_code: bob.player_code,
+    signer_display_name: bob.display_name,
     status: 'pending',
     created_at: new Date(NOW - 10_000).toISOString(),
     expires_at: new Date(NOW + 50_000).toISOString(),
@@ -65,7 +67,7 @@ describe('Signature System validation', () => {
     const reqCheck = validateSignatureRequest({
       gameStatus: 'running',
       ownerPlayer: alice,
-      signerCodeRaw: 'm4x8',
+      signerCodeRaw: '7301',
       knownPlayersByCode: playersMap,
       questionBelongsToGame: true,
       existingSignatures: [],
@@ -102,7 +104,11 @@ describe('Signature System validation', () => {
     expect(selfReq.code).toBe('CANNOT_SIGN_OWN_CARD');
 
     const selfApprove = validateRequestTransition({
-      request: makeRequest({ signer_player_id: alice.id, signer_player_code: alice.player_code }),
+      request: makeRequest({
+        signer_player_id: alice.id,
+        signer_player_code: alice.player_code,
+        signer_display_name: alice.display_name,
+      }),
       actorPlayerId: alice.id,
       action: 'approve',
       gameStatus: 'running',
@@ -113,11 +119,79 @@ describe('Signature System validation', () => {
     expect(selfApprove.code).toBe('CANNOT_SIGN_OWN_CARD');
   });
 
+  it('allows only one signature per person per board (SIGNER_ALREADY_USED)', () => {
+    const bobSignedQ1: Signature = {
+      id: 'sig-1',
+      game_id: 'g1',
+      question_id: 'q1',
+      owner_player_id: alice.id,
+      signer_player_id: bob.id,
+      signer_player_code: bob.player_code,
+      signer_display_name: bob.display_name,
+      signed_at: new Date(NOW - 5000).toISOString(),
+    };
+
+    // Bob cannot sign q2 on Alice's card
+    const secondReqToBob = validateSignatureRequest({
+      gameStatus: 'running',
+      ownerPlayer: alice,
+      signerCodeRaw: bob.player_code,
+      knownPlayersByCode: playersMap,
+      questionBelongsToGame: true,
+      existingSignatures: [bobSignedQ1],
+      questionId: 'q2',
+      outgoingRequests: [],
+      nowMs: NOW,
+    });
+    expect(secondReqToBob.valid).toBe(false);
+    expect(secondReqToBob.code).toBe('SIGNER_ALREADY_USED');
+
+    // Bob cannot approve an already-pending request for q2 on Alice's card
+    const secondApproveByBob = validateRequestTransition({
+      request: makeRequest({ id: 'req-2', question_id: 'q2' }),
+      actorPlayerId: bob.id,
+      action: 'approve',
+      gameStatus: 'running',
+      existingSignatures: [bobSignedQ1],
+      nowMs: NOW,
+    });
+    expect(secondApproveByBob.valid).toBe(false);
+    expect(secondApproveByBob.code).toBe('SIGNER_ALREADY_USED');
+
+    // Charlie CAN still sign q2 on Alice's card
+    const reqToCharlie = validateSignatureRequest({
+      gameStatus: 'running',
+      ownerPlayer: alice,
+      signerCodeRaw: charlie.player_code,
+      knownPlayersByCode: playersMap,
+      questionBelongsToGame: true,
+      existingSignatures: [bobSignedQ1],
+      questionId: 'q2',
+      outgoingRequests: [],
+      nowMs: NOW,
+    });
+    expect(reqToCharlie.valid).toBe(true);
+
+    // Alice CAN still sign one square on Bob's card (reverse direction)
+    const bobAsksAlice = validateSignatureRequest({
+      gameStatus: 'running',
+      ownerPlayer: bob,
+      signerCodeRaw: alice.player_code,
+      knownPlayersByCode: playersMap,
+      questionBelongsToGame: true,
+      existingSignatures: [bobSignedQ1],
+      questionId: 'q1',
+      outgoingRequests: [],
+      nowMs: NOW,
+    });
+    expect(bobAsksAlice.valid).toBe(true);
+  });
+
   it('rejects invalid Player ID formats and unknown players', () => {
     const badFormat = validateSignatureRequest({
       gameStatus: 'running',
       ownerPlayer: alice,
-      signerCodeRaw: '01IL',
+      signerCodeRaw: 'ABCD',
       questionBelongsToGame: true,
       existingSignatures: [],
       questionId: 'q1',
@@ -130,7 +204,7 @@ describe('Signature System validation', () => {
     const unknown = validateSignatureRequest({
       gameStatus: 'running',
       ownerPlayer: alice,
-      signerCodeRaw: 'ZZZZ',
+      signerCodeRaw: '9999',
       knownPlayersByCode: playersMap,
       questionBelongsToGame: true,
       existingSignatures: [],
@@ -166,6 +240,7 @@ describe('Signature System validation', () => {
       owner_player_id: alice.id,
       signer_player_id: charlie.id,
       signer_player_code: charlie.player_code,
+      signer_display_name: charlie.display_name,
       signed_at: new Date(NOW - 5000).toISOString(),
     };
 
@@ -319,6 +394,7 @@ describe('Signature System validation', () => {
       id: 'req-charlie',
       signer_player_id: charlie.id,
       signer_player_code: charlie.player_code,
+      signer_display_name: charlie.display_name,
     });
 
     const signatures: Signature[] = [];
@@ -332,7 +408,6 @@ describe('Signature System validation', () => {
     });
     expect(first.valid).toBe(true);
 
-    // First approval commits signature
     signatures.push({
       id: 'sig-first',
       game_id: 'g1',
@@ -340,10 +415,10 @@ describe('Signature System validation', () => {
       owner_player_id: alice.id,
       signer_player_id: bob.id,
       signer_player_code: bob.player_code,
+      signer_display_name: bob.display_name,
       signed_at: new Date(NOW).toISOString(),
     });
 
-    // Second simultaneous approval sees completed cell and is rejected
     const second = validateRequestTransition({
       request: reqFromCharlie,
       actorPlayerId: charlie.id,
@@ -361,8 +436,10 @@ describe('Signature System validation', () => {
       id: 'in-1',
       owner_player_id: bob.id,
       owner_player_code: bob.player_code,
+      owner_display_name: bob.display_name,
       signer_player_id: alice.id,
       signer_player_code: alice.player_code,
+      signer_display_name: alice.display_name,
     });
     const outgoing = makeRequest({ id: 'out-1' });
     const expired = makeRequest({

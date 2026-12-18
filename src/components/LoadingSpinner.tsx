@@ -17,7 +17,7 @@ export function LoadingSpinner({
         className,
       )}
     >
-      <Loader2 className="h-7 w-7 animate-spin text-[var(--color-primary)]" aria-hidden="true" />
+      <Loader2 className="spinner-icon h-7 w-7 text-[var(--color-primary-text)]" aria-hidden="true" />
       <span>{label}</span>
     </div>
   );
